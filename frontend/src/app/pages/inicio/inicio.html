@@ -1,0 +1,52 @@
+<section class="space-y-8">
+  <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 border-b border-slate-200 pb-6">
+    <div>
+      <p class="text-sm text-slate-500">Panel general de facturación electrónica</p>
+      <h1 class="text-3xl font-bold tracking-tight text-slate-900 mt-1">
+        {{ empresa()?.nombre_comercial || 'Sistema de Facturación' }}
+      </h1>
+      @if (empresa(); as emp) {
+        <p class="text-sm text-slate-600 mt-1">
+          {{ emp.razon_social }} · RUC {{ emp.ruc }} · {{ emp.direccion_matriz }}
+        </p>
+      }
+    </div>
+
+    <a
+      routerLink="/facturas"
+      class="inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition-colors whitespace-nowrap shrink-0"
+    >
+      Ir al módulo de facturas
+    </a>
+  </div>
+
+  @if (error()) {
+    <div class="p-4 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">
+      {{ error() }}
+    </div>
+  }
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="bg-white border border-slate-200 rounded-xl p-5">
+      <p class="text-xs font-medium text-slate-500">Facturas registradas</p>
+      <p class="text-2xl font-bold text-slate-900 mt-2 font-mono">{{ facturas().length }}</p>
+    </div>
+
+    <div class="bg-white border border-slate-200 rounded-xl p-5">
+      <p class="text-xs font-medium text-slate-500">Total facturado</p>
+      <p class="text-2xl font-bold text-slate-900 mt-2 font-mono">
+        {{ montoTotalFacturado() | currency: 'USD' }}
+      </p>
+    </div>
+
+    <div class="bg-white border border-slate-200 rounded-xl p-5">
+      <p class="text-xs font-medium text-slate-500">Clientes activos</p>
+      <p class="text-2xl font-bold text-slate-900 mt-2 font-mono">{{ totalClientes() }}</p>
+    </div>
+
+    <div class="bg-white border border-slate-200 rounded-xl p-5">
+      <p class="text-xs font-medium text-slate-500">Productos en catálogo</p>
+      <p class="text-2xl font-bold text-slate-900 mt-2 font-mono">{{ totalProductos() }}</p>
+    </div>
+  </div>
+</section>

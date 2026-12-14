@@ -1,0 +1,54 @@
+<section class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-900">Clientes</h1>
+      <p class="text-sm text-slate-500">Directorio consultado desde la tabla clientes en factura_sexto.</p>
+    </div>
+    <input
+      type="search"
+      [ngModel]="busqueda()"
+      (ngModelChange)="busqueda.set($event)"
+      placeholder="Buscar por nombre, RUC o correo..."
+      class="w-full sm:w-80 px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+    />
+  </div>
+
+  @if (error()) {
+    <div class="p-4 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">{{ error() }}</div>
+  }
+
+  <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm text-left border-collapse">
+        <thead class="bg-slate-900 text-white text-xs">
+          <tr>
+            <th class="px-4 py-3 font-semibold">ID</th>
+            <th class="px-4 py-3 font-semibold">Identificación</th>
+            <th class="px-4 py-3 font-semibold">Razón social</th>
+            <th class="px-4 py-3 font-semibold">Dirección</th>
+            <th class="px-4 py-3 font-semibold">Teléfono</th>
+            <th class="px-4 py-3 font-semibold">Correo</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200">
+          @for (cliente of clientesFiltrados(); track cliente.id_cliente) {
+            <tr class="hover:bg-slate-50 transition-colors">
+              <td class="px-4 py-3 font-mono text-slate-600">{{ cliente.id_cliente }}</td>
+              <td class="px-4 py-3 font-mono font-medium text-slate-900">{{ cliente.identificacion }}</td>
+              <td class="px-4 py-3 font-medium text-slate-900">{{ cliente.razon_social }}</td>
+              <td class="px-4 py-3 text-slate-600">{{ cliente.direccion }}</td>
+              <td class="px-4 py-3 font-mono text-slate-600">{{ cliente.telefono }}</td>
+              <td class="px-4 py-3 text-slate-600">{{ cliente.correo }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="px-4 py-8 text-center text-slate-500">
+                {{ cargando() ? 'Cargando clientes...' : 'No se encontraron clientes.' }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>

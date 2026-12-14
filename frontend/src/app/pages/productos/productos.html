@@ -1,0 +1,59 @@
+<section class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-900">Productos</h1>
+      <p class="text-sm text-slate-500">Catálogo con precios unitarios y porcentaje de IVA vigente.</p>
+    </div>
+    <input
+      type="search"
+      [ngModel]="busqueda()"
+      (ngModelChange)="busqueda.set($event)"
+      placeholder="Buscar por código o descripción..."
+      class="w-full sm:w-80 px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+    />
+  </div>
+
+  @if (error()) {
+    <div class="p-4 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">{{ error() }}</div>
+  }
+
+  <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm text-left border-collapse">
+        <thead class="bg-slate-900 text-white text-xs">
+          <tr>
+            <th class="px-4 py-3 font-semibold">Código</th>
+            <th class="px-4 py-3 font-semibold">Producto / Descripción</th>
+            <th class="px-4 py-3 font-semibold text-right">Precio unitario</th>
+            <th class="px-4 py-3 font-semibold text-right">IVA</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200">
+          @for (prod of productosFiltrados(); track prod.id_producto) {
+            <tr class="hover:bg-slate-50 transition-colors">
+              <td class="px-4 py-3 font-mono font-medium text-slate-700">
+                {{ prod.codigo || ('P' + prod.id_producto.toString().padStart(3, '0')) }}
+              </td>
+              <td class="px-4 py-3">
+                <p class="font-medium text-slate-900">{{ prod.nombre || prod.descripcion }}</p>
+                @if (prod.nombre && prod.descripcion && prod.nombre !== prod.descripcion) {
+                  <p class="text-xs text-slate-500 mt-0.5">{{ prod.descripcion }}</p>
+                }
+              </td>
+              <td class="px-4 py-3 text-right font-mono text-slate-900">
+                {{ prod.precio_unitario | currency: 'USD' }}
+              </td>
+              <td class="px-4 py-3 text-right font-mono text-slate-700">{{ prod.iva }}%</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4" class="px-4 py-8 text-center text-slate-500">
+                {{ cargando() ? 'Cargando productos...' : 'No se encontraron productos.' }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>

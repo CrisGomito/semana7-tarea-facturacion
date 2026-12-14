@@ -1,0 +1,364 @@
+<section class="space-y-8">
+  <!-- Listado de facturas -->
+  <div class="space-y-4 print:hidden">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-bold text-slate-900">Listado de facturas</h1>
+        <p class="text-sm text-slate-500">
+          Seleccione un comprobante para visualizarlo o generar su reporte PDF mediante JavaScript.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <input
+          type="search"
+          [ngModel]="busqueda()"
+          (ngModelChange)="busqueda.set($event)"
+          placeholder="Buscar por número, cliente o RUC..."
+          class="w-full sm:w-64 px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+
+        <div class="inline-flex items-center p-1 bg-slate-200/80 rounded-lg text-xs font-medium">
+          <button
+            type="button"
+            (click)="estadoFiltro.set('TODOS')"
+            class="px-3 py-1.5 rounded-md transition-colors cursor-pointer"
+            [class.bg-white]="estadoFiltro() === 'TODOS'"
+            [class.text-slate-900]="estadoFiltro() === 'TODOS'"
+            [class.shadow-sm]="estadoFiltro() === 'TODOS'"
+            [class.text-slate-600]="estadoFiltro() !== 'TODOS'"
+          >
+            Todas
+          </button>
+          <button
+            type="button"
+            (click)="estadoFiltro.set('AUTORIZADA')"
+            class="px-3 py-1.5 rounded-md transition-colors cursor-pointer"
+            [class.bg-white]="estadoFiltro() === 'AUTORIZADA'"
+            [class.text-slate-900]="estadoFiltro() === 'AUTORIZADA'"
+            [class.shadow-sm]="estadoFiltro() === 'AUTORIZADA'"
+            [class.text-slate-600]="estadoFiltro() !== 'AUTORIZADA'"
+          >
+            Autorizadas
+          </button>
+          <button
+            type="button"
+            (click)="estadoFiltro.set('BORRADOR')"
+            class="px-3 py-1.5 rounded-md transition-colors cursor-pointer"
+            [class.bg-white]="estadoFiltro() === 'BORRADOR'"
+            [class.text-slate-900]="estadoFiltro() === 'BORRADOR'"
+            [class.shadow-sm]="estadoFiltro() === 'BORRADOR'"
+            [class.text-slate-600]="estadoFiltro() !== 'BORRADOR'"
+          >
+            Borrador
+          </button>
+        </div>
+      </div>
+    </div>
+
+    @if (error()) {
+      <div class="p-4 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">
+        {{ error() }}
+      </div>
+    }
+
+    <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left border-collapse">
+          <thead class="bg-slate-900 text-white text-xs">
+            <tr>
+              <th class="px-4 py-3 font-semibold">No. Factura</th>
+              <th class="px-4 py-3 font-semibold">Fecha</th>
+              <th class="px-4 py-3 font-semibold">Cliente</th>
+              <th class="px-4 py-3 font-semibold">Estado</th>
+              <th class="px-4 py-3 font-semibold text-right">Subtotal</th>
+              <th class="px-4 py-3 font-semibold text-right">IVA</th>
+              <th class="px-4 py-3 font-semibold text-right">Total</th>
+              <th class="px-4 py-3 font-semibold text-right">Acciones</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            @for (factura of facturasFiltradas(); track factura.id_factura) {
+              <tr
+                class="hover:bg-slate-50 transition-colors"
+                [class.bg-blue-50/70]="facturaSeleccionada()?.id_factura === factura.id_factura"
+              >
+                <td class="px-4 py-3 font-mono font-medium text-slate-900">
+                  {{ factura.numero_factura }}
+                </td>
+                <td class="px-4 py-3 font-mono text-slate-600">
+                  {{ fecha(factura.fecha_emision) }}
+                </td>
+                <td class="px-4 py-3">
+                  <p class="font-medium text-slate-900">{{ factura.cliente }}</p>
+                  <p class="text-xs font-mono text-slate-500">{{ factura.identificacion }}</p>
+                </td>
+                <td class="px-4 py-3 text-xs font-medium text-slate-700">
+                  {{ factura.estado }}
+                </td>
+                <td class="px-4 py-3 text-right font-mono text-slate-700">
+                  {{ dinero(factura.subtotal) }}
+                </td>
+                <td class="px-4 py-3 text-right font-mono text-slate-700">
+                  {{ dinero(factura.iva) }}
+                </td>
+                <td class="px-4 py-3 text-right font-mono font-semibold text-slate-900">
+                  {{ dinero(factura.total) }}
+                </td>
+                <td class="px-4 py-3 text-right whitespace-nowrap space-x-2">
+                  <button
+                    type="button"
+                    (click)="verFactura(factura.id_factura)"
+                    class="px-3 py-1.5 text-xs font-medium rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+                  >
+                    Ver
+                  </button>
+                  <button
+                    type="button"
+                    [disabled]="generandoId() === factura.id_factura"
+                    (click)="descargarPDF(factura.id_factura)"
+                    class="px-3 py-1.5 text-xs font-medium rounded-md bg-red-600 text-white hover:bg-red-700 disabled:opacity-60 transition-colors cursor-pointer"
+                  >
+                    {{ generandoId() === factura.id_factura ? 'Generando...' : 'Descargar PDF' }}
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="8" class="px-4 py-8 text-center text-slate-500">
+                  {{ cargandoLista() ? 'Cargando facturas...' : 'No se encontraron facturas.' }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vista previa e impresión del comprobante -->
+  @if (facturaSeleccionada(); as f) {
+    <div class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 max-w-4xl mx-auto print:hidden">
+        <div>
+          <h2 class="text-lg font-semibold text-slate-900">
+            Vista previa — Factura {{ f.numero_factura }}
+          </h2>
+          <p class="text-xs text-slate-500">Formato A4 equivalente al reporte generado con jsPDF.</p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            (click)="imprimir()"
+            class="px-4 py-2 text-xs font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+          >
+            Imprimir
+          </button>
+          <button
+            type="button"
+            (click)="descargarPDF(f.id_factura)"
+            class="px-4 py-2 text-xs font-medium rounded-lg bg-red-600 text-white hover:bg-red-700 transition-colors cursor-pointer"
+          >
+            Descargar PDF
+          </button>
+        </div>
+      </div>
+
+      <article class="factura max-w-4xl mx-auto bg-white border border-slate-300 p-8 text-slate-800 space-y-6">
+        <!-- Encabezado -->
+        <div class="grid grid-cols-1 md:grid-cols-2 border border-slate-300">
+          <div class="p-5 md:border-r border-slate-300 space-y-1.5">
+            <h1 class="text-2xl font-bold text-slate-900">{{ f.nombre_comercial }}</h1>
+            <p class="text-sm font-semibold text-slate-800">{{ f.empresa }}</p>
+            <p class="text-xs text-slate-600">Dirección: {{ f.direccion_matriz }}</p>
+            @if (empresaActiva(); as emp) {
+              <p class="text-xs text-slate-600">Teléfono: {{ emp.telefono }}</p>
+              <p class="text-xs text-slate-600">Correo: {{ emp.correo }}</p>
+              <p class="text-xs text-slate-600">
+                Obligado a llevar contabilidad: {{ emp.obligado_contabilidad }}
+              </p>
+            }
+          </div>
+
+          <div class="p-5 space-y-1.5 border-t md:border-t-0 border-slate-300">
+            <h2 class="text-xl font-bold text-slate-900">FACTURA</h2>
+            <p class="text-xs"><strong class="text-slate-900">RUC:</strong> {{ f.ruc }}</p>
+            <p class="text-xs font-mono">
+              <strong class="font-sans text-slate-900">No.:</strong> {{ f.numero_factura }}
+            </p>
+            <p class="text-xs">
+              <strong class="text-slate-900">Emisión:</strong> {{ fecha(f.fecha_emision) }}
+            </p>
+            <p class="text-xs">
+              <strong class="text-slate-900">Ambiente:</strong>
+              {{ empresaActiva()?.ambiente === '2' ? 'PRODUCCIÓN' : 'PRUEBAS' }}
+            </p>
+            <p class="text-xs"><strong class="text-slate-900">Tipo emisión:</strong> NORMAL</p>
+            <p class="text-xs"><strong class="text-slate-900">Estado:</strong> {{ f.estado }}</p>
+          </div>
+        </div>
+
+        <!-- Datos del cliente -->
+        <div class="space-y-2">
+          <h3 class="text-sm font-bold text-slate-900">Datos del cliente</h3>
+          <table class="w-full text-xs border-collapse border border-slate-300">
+            <tbody>
+              <tr>
+                <th class="bg-slate-100 text-left px-3 py-2 border border-slate-300 w-32">Cliente:</th>
+                <td class="px-3 py-2 border border-slate-300">{{ f.cliente }}</td>
+                <th class="bg-slate-100 text-left px-3 py-2 border border-slate-300 w-32">Identificación:</th>
+                <td class="px-3 py-2 border border-slate-300 font-mono">{{ f.identificacion }}</td>
+              </tr>
+              <tr>
+                <th class="bg-slate-100 text-left px-3 py-2 border border-slate-300">Dirección:</th>
+                <td class="px-3 py-2 border border-slate-300">{{ f.direccion_cliente }}</td>
+                <th class="bg-slate-100 text-left px-3 py-2 border border-slate-300">Teléfono:</th>
+                <td class="px-3 py-2 border border-slate-300 font-mono">{{ f.telefono_cliente }}</td>
+              </tr>
+              <tr>
+                <th class="bg-slate-100 text-left px-3 py-2 border border-slate-300">Correo:</th>
+                <td colspan="3" class="px-3 py-2 border border-slate-300">{{ f.correo_cliente }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Detalle de factura -->
+        <div class="space-y-2">
+          <h3 class="text-sm font-bold text-slate-900">Detalle de factura</h3>
+          <table class="w-full text-xs border-collapse border border-slate-300">
+            <thead class="bg-slate-900 text-white">
+              <tr>
+                <th class="px-3 py-2 border border-slate-700 text-center">Código</th>
+                <th class="px-3 py-2 border border-slate-700 text-left">Descripción</th>
+                <th class="px-3 py-2 border border-slate-700 text-center">Cant.</th>
+                <th class="px-3 py-2 border border-slate-700 text-right">P. unitario</th>
+                <th class="px-3 py-2 border border-slate-700 text-right">Descuento</th>
+                <th class="px-3 py-2 border border-slate-700 text-right">Subtotal</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of f.detalles; track item.id_detalle) {
+                <tr class="even:bg-slate-50">
+                  <td class="px-3 py-2 border border-slate-300 text-center font-mono">
+                    {{ codigoProducto(item.id_producto) }}
+                  </td>
+                  <td class="px-3 py-2 border border-slate-300">{{ item.descripcion }}</td>
+                  <td class="px-3 py-2 border border-slate-300 text-center font-mono">
+                    {{ +item.cantidad }}
+                  </td>
+                  <td class="px-3 py-2 border border-slate-300 text-right font-mono">
+                    {{ dinero(item.precio_unitario) }}
+                  </td>
+                  <td class="px-3 py-2 border border-slate-300 text-right font-mono">
+                    {{ dinero(item.descuento) }}
+                  </td>
+                  <td class="px-3 py-2 border border-slate-300 text-right font-mono">
+                    {{ dinero(item.subtotal) }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Totales -->
+        <div class="flex justify-end">
+          <table class="w-full sm:w-80 text-xs border-collapse border border-slate-300">
+            <tbody>
+              <tr>
+                <th class="text-left font-normal px-3 py-1.5 border border-slate-300">
+                  Subtotal IVA {{ porcentajeIvaActivo() }}%
+                </th>
+                <td class="text-right font-mono px-3 py-1.5 border border-slate-300">
+                  {{ dinero(f.subtotal_gravado) }}
+                </td>
+              </tr>
+              <tr>
+                <th class="text-left font-normal px-3 py-1.5 border border-slate-300">
+                  Subtotal IVA 0%
+                </th>
+                <td class="text-right font-mono px-3 py-1.5 border border-slate-300">
+                  {{ dinero(f.subtotal_0) }}
+                </td>
+              </tr>
+              <tr>
+                <th class="text-left font-normal px-3 py-1.5 border border-slate-300">
+                  Subtotal sin impuestos
+                </th>
+                <td class="text-right font-mono px-3 py-1.5 border border-slate-300">
+                  {{ dinero(f.subtotal) }}
+                </td>
+              </tr>
+              <tr>
+                <th class="text-left font-normal px-3 py-1.5 border border-slate-300">Descuento</th>
+                <td class="text-right font-mono px-3 py-1.5 border border-slate-300">
+                  {{ dinero(f.descuento) }}
+                </td>
+              </tr>
+              <tr>
+                <th class="text-left font-normal px-3 py-1.5 border border-slate-300">
+                  IVA {{ porcentajeIvaActivo() }}%
+                </th>
+                <td class="text-right font-mono px-3 py-1.5 border border-slate-300">
+                  {{ dinero(f.iva) }}
+                </td>
+              </tr>
+              <tr>
+                <th class="text-left font-normal px-3 py-1.5 border border-slate-300">Propina</th>
+                <td class="text-right font-mono px-3 py-1.5 border border-slate-300">
+                  {{ dinero(f.propina) }}
+                </td>
+              </tr>
+              <tr class="bg-slate-900 text-white text-sm font-bold">
+                <th class="text-left px-3 py-2.5 border border-slate-900">VALOR TOTAL</th>
+                <td class="text-right font-mono px-3 py-2.5 border border-slate-900">
+                  {{ dinero(f.total) }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Forma de pago -->
+        <div class="space-y-2">
+          <h3 class="text-sm font-bold text-slate-900">Forma de pago</h3>
+          <table class="w-full text-xs border-collapse border border-slate-300">
+            <thead class="bg-slate-900 text-white">
+              <tr>
+                <th class="px-3 py-2 border border-slate-700 text-left">Forma de pago</th>
+                <th class="px-3 py-2 border border-slate-700 text-right">Valor</th>
+                <th class="px-3 py-2 border border-slate-700 text-center">Plazo</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (pago of f.pagos; track pago.id_pago) {
+                <tr>
+                  <td class="px-3 py-2 border border-slate-300">{{ pago.forma_pago }}</td>
+                  <td class="px-3 py-2 border border-slate-300 text-right font-mono">
+                    {{ dinero(pago.valor) }}
+                  </td>
+                  <td class="px-3 py-2 border border-slate-300 text-center">
+                    {{ pago.plazo }} {{ pago.unidad_tiempo }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        @if (f.clave_acceso) {
+          <p class="text-[11px] text-slate-600 break-all">
+            <strong class="text-slate-900">Clave de acceso:</strong>
+            <span class="font-mono ml-1">{{ f.clave_acceso }}</span>
+          </p>
+        }
+
+        <p class="text-center text-xs text-slate-500 pt-2">
+          Gracias por su compra. Documento de prueba sin validez tributaria.
+        </p>
+      </article>
+    </div>
+  }
+</section>
